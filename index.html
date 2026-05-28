@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coffee Chat Tracker</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --panel: #ffffff;
+      --text: #172033;
+      --muted: #64748b;
+      --border: #d9e0ea;
+      --primary: #1f4f82;
+      --primary-dark: #173c63;
+      --accent: #f6b737;
+      --danger: #ffe4e6;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), #2e6da4);
+      color: white;
+      padding: 28px 18px;
+    }
+
+    .header-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 { margin: 0; }
+
+    h1 {
+      font-size: clamp(1.7rem, 3vw, 2.5rem);
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.86);
+      margin-top: 8px;
+      max-width: 700px;
+    }
+
+    main {
+      max-width: 1180px;
+      margin: 24px auto 60px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .stack { display: grid; gap: 14px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font: inherit;
+      background: white;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(31, 79, 130, 0.15);
+      border-color: var(--primary);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 13px;
+      font: inherit;
+      font-weight: 750;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+
+    .primary { background: var(--primary); color: white; }
+    .primary:hover { background: var(--primary-dark); }
+    .secondary { background: #e8eef6; color: #1f3554; }
+    .ghost { background: transparent; color: var(--primary); border: 1px solid var(--border); }
+    .danger { background: var(--danger); color: #9f1239; }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .toolbar input, .toolbar select { min-width: 190px; }
+
+    .people-grid {
+      display: grid;
+      gap: 14px;
+    }
+
+    .person-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: grid;
+      gap: 12px;
+      position: relative;
+    }
+
+    .person-card.follow-up {
+      border-color: #d97706;
+      box-shadow: 0 0 0 4px rgba(246, 183, 55, 0.18), var(--shadow);
+    }
+
+    .person-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .person-name {
+      font-size: 1.12rem;
+      font-weight: 850;
+      letter-spacing: -0.01em;
+    }
+
+    .person-meta {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 3px;
+    }
+
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+
+    .status-contacted { background: #e0f2fe; color: #075985; }
+    .status-need-to-schedule { background: #fef3c7; color: #92400e; }
+    .status-scheduled { background: #ede9fe; color: #5b21b6; }
+    .status-completed { background: #dcfce7; color: #166534; }
+    .flag-yes { background: #dff7e9; color: #166534; }
+    .flag-no { background: #f1f5f9; color: #475569; }
+    .follow-badge { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+
+    details {
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .meeting-list {
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .meeting-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .meeting-title {
+      font-weight: 850;
+      margin-bottom: 4px;
+    }
+
+    .meeting-notes {
+      white-space: pre-wrap;
+      color: #334155;
+      margin-top: 7px;
+    }
+
+    .meeting-form {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .email-panel {
+      display: grid;
+      gap: 12px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    .email-output {
+      min-height: 220px;
+      white-space: pre-wrap;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.92rem;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 34px 16px;
+      background: white;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.24);
+      border-radius: 14px;
+      padding: 9px 12px;
+      min-width: 110px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 1.15rem;
+    }
+
+    .stat span {
+      color: rgba(255,255,255,0.78);
+      font-size: 0.8rem;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; }
+      .toolbar-controls, .toolbar input, .toolbar select { width: 100%; }
+      .row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>Coffee Chat Tracker</h1>
+      <p class="subtitle">Track contacts, meetings, notes, follow-ups, and generate copy-ready networking emails.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card stack">
+      <div>
+        <h2 id="formTitle">Add Person</h2>
+        <p class="small-note">Contacts are saved in this browser using local storage. Press Enter to move to the next box; press Enter in running notes to save.</p>
+      </div>
+
+      <form id="personForm" class="stack">
+        <div class="row">
+          <div>
+            <label for="firstName">First name</label>
+            <input id="firstName" required placeholder="Jane" />
+          </div>
+          <div>
+            <label for="lastName">Last name</label>
+            <input id="lastName" required placeholder="Smith" />
+          </div>
+        </div>
+
+        <div>
+          <label for="jobTitle">Job title</label>
+          <input id="jobTitle" placeholder="Legislative Assistant" />
+        </div>
+
+        <div>
+          <label for="office">Office</label>
+          <input id="office" placeholder="Rep. Example's Office" />
+        </div>
+
+        <div>
+          <label for="email">Email</label>
+          <input id="email" type="email" placeholder="jane.smith@mail.house.gov" />
+        </div>
+
+        <div class="row">
+          <div>
+            <label for="status">Status</label>
+            <select id="status">
+              <option>Contacted</option>
+              <option>Need to Schedule</option>
+              <option>Scheduled</option>
+              <option>Completed</option>
+            </select>
+          </div>
+          <div>
+            <label for="willFlag">Will flag?</label>
+            <select id="willFlag">
+              <option value="unknown">Unknown</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="generalNotes">Running notes</label>
+          <textarea id="generalNotes" placeholder="Background, advice they gave, mutual connections, action items..."></textarea>
+        </div>
+
+        <div class="btn-row">
+          <button type="submit" class="primary" id="savePersonBtn">Save Person</button>
+          <button type="button" class="ghost" id="clearFormBtn">Clear</button>
+        </div>
+      </form>
+    </section>
+
+    <section>
+      <div class="toolbar">
+        <div>
+          <h2>People</h2>
+          <p class="small-note">Follow-up alerts appear 4 weeks after the latest completed meeting and remain highlighted after 6 weeks as overdue.</p>
+        </div>
+        <div class="toolbar-controls">
+          <input id="searchInput" placeholder="Search name, office, title, notes..." />
+          <select id="statusFilter">
+            <option value="all">All statuses</option>
+            <option>Contacted</option>
+            <option>Need to Schedule</option>
+            <option>Scheduled</option>
+            <option>Completed</option>
+          </select>
+          <select id="sortBy">
+            <option value="followup">Sort: follow-ups first</option>
+            <option value="name">Sort: name A-Z</option>
+            <option value="recent">Sort: recent meeting</option>
+            <option value="status">Sort: status</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="peopleGrid" class="people-grid"></div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "coffeeChatTracker.v2";
+    const OLD_STORAGE_KEY = "coffeeChatTracker.v1";
+
+    const state = {
+      people: loadPeople(),
+      editingId: null,
+      search: "",
+      statusFilter: "all",
+      sortBy: "followup"
+    };
+
+    const els = {
+      form: document.getElementById("personForm"),
+      formTitle: document.getElementById("formTitle"),
+      firstName: document.getElementById("firstName"),
+      lastName: document.getElementById("lastName"),
+      jobTitle: document.getElementById("jobTitle"),
+      office: document.getElementById("office"),
+      email: document.getElementById("email"),
+      status: document.getElementById("status"),
+      willFlag: document.getElementById("willFlag"),
+      generalNotes: document.getElementById("generalNotes"),
+      peopleGrid: document.getElementById("peopleGrid"),
+      clearFormBtn: document.getElementById("clearFormBtn"),
+      savePersonBtn: document.getElementById("savePersonBtn"),
+      searchInput: document.getElementById("searchInput"),
+      statusFilter: document.getElementById("statusFilter"),
+      sortBy: document.getElementById("sortBy"),
+      stats: document.getElementById("stats")
+    };
+
+    function loadPeople() {
+      try {
+        const current = localStorage.getItem(STORAGE_KEY);
+        const old = localStorage.getItem(OLD_STORAGE_KEY);
+        const raw = current || old;
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed.map(normalizePerson) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function normalizePerson(person) {
+      return {
+        id: person.id || makeId(),
+        firstName: person.firstName || "",
+        lastName: person.lastName || "",
+        jobTitle: person.jobTitle || "",
+        office: person.office || "",
+        email: person.email || "",
+        status: person.status || "Contacted",
+        willFlag: person.willFlag || "unknown",
+        generalNotes: person.generalNotes || "",
+        meetings: Array.isArray(person.meetings) ? person.meetings.map(normalizeMeeting) : [],
+        createdAt: person.createdAt || new Date().toISOString(),
+        updatedAt: person.updatedAt || new Date().toISOString()
+      };
+    }
+
+    function normalizeMeeting(meeting) {
+      return {
+        id: meeting.id || makeId(),
+        dateTime: normalizeStoredDateTime(meeting.dateTime || ""),
+        location: meeting.location || "",
+        notes: meeting.notes || ""
+      };
+    }
+
+    function savePeople() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+      render();
+    }
+
+    function makeId() {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+      return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+    }
+
+    function escapeHtml(value) {
+      return String(value || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function fullName(person) {
+      return `${person.firstName || ""} ${person.lastName || ""}`.trim() || "Unnamed Contact";
+    }
+
+    function makeTimeOptions(selectedTime = "") {
+      let options = `<option value="">Select time</option>`;
+      for (let hour = 0; hour < 24; hour++) {
+        for (const minute of [0, 15, 30, 45]) {
+          const value = `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+          const labelDate = new Date(2000, 0, 1, hour, minute);
+          const label = labelDate.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+          options += `<option value="${value}" ${value === selectedTime ? "selected" : ""}>${label}</option>`;
+        }
+      }
+      return options;
+    }
+
+    function combineDateAndTime(dateValue, timeValue) {
+      if (!dateValue || !timeValue) return "";
+      return `${dateValue}T${timeValue}`;
+    }
+
+    function normalizeStoredDateTime(value) {
+      if (!value) return "";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return value;
+
+      const minutes = date.getMinutes();
+      const roundedMinutes = Math.round(minutes / 15) * 15;
+      date.setMinutes(roundedMinutes, 0, 0);
+
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}T${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function getFormData() {
+      return {
+        firstName: els.firstName.value.trim(),
+        lastName: els.lastName.value.trim(),
+        jobTitle: els.jobTitle.value.trim(),
+        office: els.office.value.trim(),
+        email: els.email.value.trim(),
+        status: els.status.value,
+        willFlag: els.willFlag.value,
+        generalNotes: els.generalNotes.value.trim()
+      };
+    }
+
+    function resetForm() {
+      state.editingId = null;
+      els.form.reset();
+      els.status.value = "Contacted";
+      els.willFlag.value = "unknown";
+      els.formTitle.textContent = "Add Person";
+      els.savePersonBtn.textContent = "Save Person";
+      els.firstName.focus();
+    }
+
+    function formatDateTime(value) {
+      if (!value) return "No date set";
+      const date = new Date(value);
+      if (Number.isNaN(date.getTime())) return "No date set";
+      return date.toLocaleString([], {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function statusClass(status) {
+      return "status-" + String(status || "Contacted").toLowerCase().replaceAll(" ", "-");
+    }
+
+    function latestMeeting(person) {
+      return [...(person.meetings || [])]
+        .filter(m => m.dateTime)
+        .sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime))[0] || null;
+    }
+
+    function latestPastMeeting(person) {
+      const now = Date.now();
+      return [...(person.meetings || [])]
+        .filter(m => m.dateTime && new Date(m.dateTime).getTime() <= now)
+        .sort((a, b) => new Date(b.dateTime) - new Date(a.dateTime))[0] || null;
+    }
+
+    function followUpInfo(person) {
+      const meeting = latestPastMeeting(person);
+      if (!meeting) return { due: false, label: "" };
+
+      const meetingDate = new Date(meeting.dateTime);
+      const days = Math.floor((new Date() - meetingDate) / (1000 * 60 * 60 * 24));
+      if (days >= 28 && days <= 42) return { due: true, label: `Follow up due: ${days} days since last meeting` };
+      if (days > 42) return { due: true, label: `Follow up overdue: ${days} days since last meeting` };
+      return { due: false, label: `Next follow-up window starts in ${28 - days} days` };
+    }
+
+    function filterPeople() {
+      const query = state.search.toLowerCase();
+      return state.people.filter(person => {
+        const haystack = [
+          person.firstName,
+          person.lastName,
+          person.jobTitle,
+          person.office,
+          person.email,
+          person.status,
+          person.generalNotes,
+          ...(person.meetings || []).flatMap(m => [m.location, m.notes, m.dateTime])
+        ].join(" ").toLowerCase();
+
+        const matchesSearch = !query || haystack.includes(query);
+        const matchesStatus = state.statusFilter === "all" || person.status === state.statusFilter;
+        return matchesSearch && matchesStatus;
+      });
+    }
+
+    function sortPeople(people) {
+      const statusOrder = { "Need to Schedule": 1, "Contacted": 2, "Scheduled": 3, "Completed": 4 };
+      return [...people].sort((a, b) => {
+        if (state.sortBy === "name") return fullName(a).localeCompare(fullName(b));
+        if (state.sortBy === "status") return (statusOrder[a.status] || 99) - (statusOrder[b.status] || 99);
+        if (state.sortBy === "recent") {
+          const aDate = latestMeeting(a)?.dateTime || "0";
+          const bDate = latestMeeting(b)?.dateTime || "0";
+          return new Date(bDate) - new Date(aDate);
+        }
+        const aFollow = followUpInfo(a).due ? 1 : 0;
+        const bFollow = followUpInfo(b).due ? 1 : 0;
+        if (aFollow !== bFollow) return bFollow - aFollow;
+        return fullName(a).localeCompare(fullName(b));
+      });
+    }
+
+    function renderStats() {
+      const total = state.people.length;
+      const due = state.people.filter(p => followUpInfo(p).due).length;
+      const scheduled = state.people.filter(p => p.status === "Scheduled").length;
+      const completed = state.people.filter(p => p.status === "Completed").length;
+
+      els.stats.innerHTML = [
+        [total, "Total contacts"],
+        [due, "Need follow-up"],
+        [scheduled, "Scheduled"],
+        [completed, "Completed"]
+      ].map(([num, label]) => `<div class="stat"><strong>${num}</strong><span>${label}</span></div>`).join("");
+    }
+
+    function makeBadge(text, className) {
+      return `<span class="badge ${className}">${escapeHtml(text)}</span>`;
+    }
+
+    function renderMeetings(person) {
+      const meetings = [...(person.meetings || [])].sort((a, b) => new Date(b.dateTime || 0) - new Date(a.dateTime || 0));
+      const notesBlock = person.generalNotes
+        ? `<div class="meeting-item"><div class="meeting-title">Running notes</div><div class="meeting-notes">${escapeHtml(person.generalNotes)}</div></div>`
+        : "";
+
+      const meetingBlock = meetings.length
+        ? meetings.map(meeting => `
+          <div class="meeting-item">
+            <div class="meeting-title">${escapeHtml(formatDateTime(meeting.dateTime))}</div>
+            <div class="small-note">${escapeHtml(meeting.location || "No location added")}</div>
+            <div class="meeting-notes">${escapeHtml(meeting.notes || "No notes added")}</div>
+            <div class="btn-row" style="margin-top:10px">
+              <button class="danger" data-action="delete-meeting" data-person-id="${person.id}" data-meeting-id="${meeting.id}" type="button">Delete Meeting</button>
+            </div>
+          </div>
+        `).join("")
+        : `<div class="meeting-item small-note">No meetings yet.</div>`;
+
+      return notesBlock + meetingBlock;
+    }
+
+    function render() {
+      renderStats();
+      const people = sortPeople(filterPeople());
+      els.peopleGrid.innerHTML = "";
+
+      if (!people.length) {
+        els.peopleGrid.innerHTML = `<div class="empty">No people match the current view.</div>`;
+        return;
+      }
+
+      els.peopleGrid.innerHTML = people.map(person => {
+        const follow = followUpInfo(person);
+        const latest = latestMeeting(person);
+        const flagText = person.willFlag === "yes" ? "Will flag" : person.willFlag === "no" ? "Will not flag" : "Flag unknown";
+        const flagClass = person.willFlag === "yes" ? "flag-yes" : "flag-no";
+        const badges = [
+          makeBadge(person.status, statusClass(person.status)),
+          makeBadge(flagText, flagClass),
+          follow.due ? makeBadge(follow.label, "follow-badge") : ""
+        ].join("");
+
+        return `
+          <article class="person-card ${follow.due ? "follow-up" : ""}" data-person-id="${person.id}">
+            <div class="person-top">
+              <div>
+                <div class="person-name">${escapeHtml(fullName(person))}</div>
+                <div class="person-meta">${escapeHtml([person.jobTitle, person.office].filter(Boolean).join(" • ") || "No title or office added")}</div>
+              </div>
+              <div class="badge-row">${badges}</div>
+            </div>
+
+            <div class="small-note contact-line">${escapeHtml(person.email || "No email added")}</div>
+            <div class="meeting-summary small-note">${latest ? `Latest meeting: ${escapeHtml(formatDateTime(latest.dateTime))}${latest.location ? ` at ${escapeHtml(latest.location)}` : ""}` : "No meetings added yet"}</div>
+
+            <div class="btn-row">
+              <button type="button" class="secondary" data-action="edit-person" data-person-id="${person.id}">Edit</button>
+              <button type="button" class="ghost" data-action="toggle-meeting" data-person-id="${person.id}">Add Meeting</button>
+              <button type="button" class="ghost" data-action="toggle-email" data-person-id="${person.id}">Generate Email</button>
+              <button type="button" class="danger" data-action="delete-person" data-person-id="${person.id}">Delete</button>
+            </div>
+
+            <form class="meeting-form stack hidden" data-person-id="${person.id}">
+              <div class="row">
+                <div>
+                  <label>Date</label>
+                  <input class="meeting-date" type="date" required />
+                </div>
+                <div>
+                  <label>Time</label>
+                  <select class="meeting-time" required>
+                    ${makeTimeOptions()}
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label>Location</label>
+                <input class="meeting-location" placeholder="Rayburn cafeteria, Longworth, Zoom..." />
+              </div>
+              <div>
+                <label>Meeting notes</label>
+                <textarea class="meeting-notes-input" placeholder="Notes from this meeting..."></textarea>
+              </div>
+              <div class="btn-row">
+                <button class="primary" type="submit">Save Meeting</button>
+                <button class="ghost" type="button" data-action="cancel-meeting" data-person-id="${person.id}">Cancel</button>
+              </div>
+            </form>
+
+            <section class="email-panel hidden" data-person-id="${person.id}">
+              <div class="row">
+                <div>
+                  <label>Email type</label>
+                  <select class="email-type">
+                    <option value="cold">Cold contact</option>
+                    <option value="thankyou">Thank you note</option>
+                    <option value="followup">Follow-up meeting</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Your name</label>
+                  <input class="sender-name" placeholder="Your name" />
+                </div>
+              </div>
+              <div>
+                <label>Optional personal detail</label>
+                <input class="email-detail" placeholder="Something specific you discussed, a mutual connection, or your reason for reaching out" />
+              </div>
+              <div class="email-output"></div>
+              <div class="btn-row">
+                <button class="primary" type="button" data-action="copy-email" data-person-id="${person.id}">Copy Email</button>
+                <button class="ghost" type="button" data-action="close-email" data-person-id="${person.id}">Close</button>
+              </div>
+            </section>
+
+            <details>
+              <summary>Notes and meetings</summary>
+              <div class="meeting-list">${renderMeetings(person)}</div>
+            </details>
+          </article>
+        `;
+      }).join("");
+
+      setupDynamicEnterNavigation();
+      refreshAllEmailOutputs();
+    }
+
+    function findPerson(personId) {
+      return state.people.find(person => person.id === personId);
+    }
+
+    function getCardFromElement(element) {
+      return element.closest(".person-card");
+    }
+
+    function editPerson(personId) {
+      const person = findPerson(personId);
+      if (!person) return;
+      state.editingId = personId;
+      els.firstName.value = person.firstName || "";
+      els.lastName.value = person.lastName || "";
+      els.jobTitle.value = person.jobTitle || "";
+      els.office.value = person.office || "";
+      els.email.value = person.email || "";
+      els.status.value = person.status || "Contacted";
+      els.willFlag.value = person.willFlag || "unknown";
+      els.generalNotes.value = person.generalNotes || "";
+      els.formTitle.textContent = "Edit Person";
+      els.savePersonBtn.textContent = "Update Person";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      els.firstName.focus();
+    }
+
+    function deletePerson(personId) {
+      const person = findPerson(personId);
+      if (!person) return;
+      state.people = state.people.filter(p => p.id !== personId);
+      if (state.editingId === personId) resetForm();
+      savePeople();
+    }
+
+    function deleteMeeting(personId, meetingId) {
+      const person = findPerson(personId);
+      if (!person) return;
+      person.meetings = (person.meetings || []).filter(meeting => meeting.id !== meetingId);
+      person.updatedAt = new Date().toISOString();
+      savePeople();
+    }
+
+    function addMeeting(form) {
+      const personId = form.dataset.personId;
+      const person = findPerson(personId);
+      if (!person) return;
+
+      const date = form.querySelector(".meeting-date").value;
+      const time = form.querySelector(".meeting-time").value;
+      const dateTime = combineDateAndTime(date, time);
+      const location = form.querySelector(".meeting-location").value.trim();
+      const notes = form.querySelector(".meeting-notes-input").value.trim();
+
+      person.meetings = person.meetings || [];
+      person.meetings.push({ id: makeId(), dateTime, location, notes });
+      person.updatedAt = new Date().toISOString();
+      person.status = new Date(dateTime).getTime() > Date.now() ? "Scheduled" : "Completed";
+      savePeople();
+    }
+
+    function generateEmail(person, type, senderName, detail) {
+      const first = person.firstName || "[FIRST NAME]";
+      const title = person.jobTitle || "your role";
+      const office = person.office || "your office";
+      const latest = latestMeeting(person);
+      const latestDate = latest ? formatDateTime(latest.dateTime) : "[DATE/TIME]";
+      const location = latest && latest.location ? latest.location : "[LOCATION]";
+      const detailSentence = detail ? `\n\n${detail}` : "";
+
+      if (type === "thankyou") {
+        return `Subject: Thank you\n\nHi ${first},\n\nThank you again for taking the time to meet with me${latest ? ` on ${latestDate}` : ""}. I really appreciated the chance to learn more about your work as ${title} in ${office}.${detailSentence}\n\nI appreciated your advice and will keep it in mind as I continue learning more about work on the Hill.\n\nBest,\n${senderName}`;
+      }
+
+      if (type === "followup") {
+        return `Subject: Following up\n\nHi ${first},\n\nI hope you are doing well. I wanted to follow up after our conversation${latest ? ` at ${location} on ${latestDate}` : ""} and see if you might have time for another quick coffee chat in the coming weeks.${detailSentence}\n\nI would be grateful for the chance to hear any additional advice you may have and to stay in touch.\n\nBest,\n${senderName}`;
+      }
+
+      return `Subject: Coffee chat request\n\nHi ${first},\n\nMy name is ${senderName}, and I wanted to reach out because I am interested in learning more about your work as ${title} in ${office}.${detailSentence}\n\nIf you have 20 minutes available in the coming weeks, I would be grateful for the chance to grab coffee or briefly meet at a time that works for your schedule.\n\nThank you,\n${senderName}`;
+    }
+
+    function updateEmailOutput(panel) {
+      const person = findPerson(panel.dataset.personId);
+      if (!person) return;
+      const type = panel.querySelector(".email-type").value;
+      const senderName = panel.querySelector(".sender-name").value.trim() || "[YOUR NAME]";
+      const detail = panel.querySelector(".email-detail").value.trim();
+      panel.querySelector(".email-output").textContent = generateEmail(person, type, senderName, detail);
+    }
+
+    function refreshAllEmailOutputs() {
+      document.querySelectorAll(".email-panel").forEach(updateEmailOutput);
+    }
+
+    function setupFormEnterNavigation() {
+      const fields = [
+        els.firstName,
+        els.lastName,
+        els.jobTitle,
+        els.office,
+        els.email,
+        els.status,
+        els.willFlag,
+        els.generalNotes
+      ];
+
+      fields.forEach((field, index) => {
+        field.addEventListener("keydown", event => {
+          if (event.key !== "Enter" || event.shiftKey) return;
+          event.preventDefault();
+          const nextField = fields[index + 1];
+          if (nextField) nextField.focus();
+          else els.form.requestSubmit();
+        });
+      });
+    }
+
+    function setupDynamicEnterNavigation() {
+      document.querySelectorAll(".meeting-form").forEach(form => {
+        const fields = [
+          form.querySelector(".meeting-date"),
+          form.querySelector(".meeting-time"),
+          form.querySelector(".meeting-location"),
+          form.querySelector(".meeting-notes-input")
+        ].filter(Boolean);
+
+        fields.forEach((field, index) => {
+          field.addEventListener("keydown", event => {
+            if (event.key !== "Enter" || event.shiftKey) return;
+            event.preventDefault();
+            const nextField = fields[index + 1];
+            if (nextField) nextField.focus();
+            else form.requestSubmit();
+          });
+        });
+      });
+    }
+
+    els.form.addEventListener("submit", event => {
+      event.preventDefault();
+      const data = getFormData();
+
+      if (state.editingId) {
+        const target = findPerson(state.editingId);
+        if (target) Object.assign(target, data, { updatedAt: new Date().toISOString() });
+      } else {
+        state.people.unshift({
+          id: makeId(),
+          ...data,
+          meetings: [],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+      }
+
+      resetForm();
+      savePeople();
+    });
+
+    els.clearFormBtn.addEventListener("click", resetForm);
+    els.searchInput.addEventListener("input", event => { state.search = event.target.value; render(); });
+    els.statusFilter.addEventListener("change", event => { state.statusFilter = event.target.value; render(); });
+    els.sortBy.addEventListener("change", event => { state.sortBy = event.target.value; render(); });
+
+    els.peopleGrid.addEventListener("click", async event => {
+      const button = event.target.closest("button[data-action]");
+      if (!button) return;
+
+      const action = button.dataset.action;
+      const card = getCardFromElement(button);
+      const personId = button.dataset.personId || (card ? card.dataset.personId : "");
+      if (!personId) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+
+      if (action === "toggle-meeting") {
+        const form = card.querySelector(".meeting-form");
+        if (form) {
+          form.classList.toggle("hidden");
+          if (!form.classList.contains("hidden")) {
+            const dateField = form.querySelector(".meeting-date");
+            if (dateField) dateField.focus();
+          }
+        }
+        return;
+      }
+
+      if (action === "cancel-meeting") {
+        const form = card.querySelector(".meeting-form");
+        if (form) form.classList.add("hidden");
+        return;
+      }
+
+      if (action === "delete-person") {
+        deletePerson(personId);
+        return;
+      }
+
+      if (action === "edit-person") {
+        editPerson(personId);
+        return;
+      }
+
+      if (action === "toggle-email") {
+        const panel = card.querySelector(".email-panel");
+        if (panel) {
+          panel.classList.toggle("hidden");
+          updateEmailOutput(panel);
+        }
+        return;
+      }
+
+      if (action === "close-email") {
+        const panel = card.querySelector(".email-panel");
+        if (panel) panel.classList.add("hidden");
+        return;
+      }
+
+      if (action === "copy-email") {
+        const output = card.querySelector(".email-output").textContent;
+        await navigator.clipboard.writeText(output);
+        const old = button.textContent;
+        button.textContent = "Copied";
+        setTimeout(() => button.textContent = old, 1200);
+        return;
+      }
+
+      if (action === "delete-meeting") {
+        deleteMeeting(personId, button.dataset.meetingId);
+      }
+    });
+
+    els.peopleGrid.addEventListener("submit", event => {
+      const form = event.target.closest(".meeting-form");
+      if (!form) return;
+      event.preventDefault();
+      addMeeting(form);
+    });
+
+    els.peopleGrid.addEventListener("input", event => {
+      const panel = event.target.closest(".email-panel");
+      if (panel) updateEmailOutput(panel);
+    });
+
+    setupFormEnterNavigation();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.people));
+    render();
+  </script>
+</body>
+</html>
